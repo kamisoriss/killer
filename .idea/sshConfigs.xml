@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SshConfigs">
+    <configs>
+      <sshConfig authType="PASSWORD" connectionConfig="{}" host="sftp.studio.boardgamearena.com" id="e5e5f09a-399e-4494-9fc7-8379f6ab9b6b" port="22" nameFormat="DESCRIPTIVE" sshBackendLibrary="SSHJ" username="kamisoris" useOpenSSHConfig="true" />
+    </configs>
+  </component>
+</project>

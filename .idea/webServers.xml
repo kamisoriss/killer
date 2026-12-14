@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="17d9b90a-1426-4d04-bd75-6b05d70dbd11" name="bga">
+        <fileTransfer accessType="SFTP" host="sftp.studio.boardgamearena.com" port="22" sshConfigId="e5e5f09a-399e-4494-9fc7-8379f6ab9b6b" sshConfig="kamisoris@sftp.studio.boardgamearena.com:22 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>
