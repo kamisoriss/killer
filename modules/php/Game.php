@@ -1,71 +1,34 @@
 <?php
-/**
- *------
- * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
- * killer implementation : © <Your name here> <Your email address here>
- *
- * This code has been produced on the BGA studio platform for use on http://boardgamearena.com.
- * See http://en.boardgamearena.com/#!doc/Studio for more information.
- * -----
- *
- * Game.php
- *
- * This is the main file for your game logic.
- *
- * In this PHP file, you are going to defines the rules of the game.
- */
 declare(strict_types=1);
 
 namespace Bga\Games\killer;
 
-use Bga\Games\killer\States\PlayerTurn;
-use Bga\GameFramework\Components\Counters\PlayerCounter;
+use Bga\GameFramework\Table;
+use Bga\Games\killer\Dices\DiceManager;
+use Bga\Games\killer\States\Initpv;
+use Bga\Games\killer\States\RollDice;
 
-class Game extends \Bga\GameFramework\Table
+class Game extends Table
 {
+    public DiceManager $diceManager;
     public static array $CARD_TYPES;
 
-    public PlayerCounter $playerEnergy;
-
-    /**
-     * Your global variables labels:
-     *
-     * Here, you can assign labels to global variables you are using for this game. You can use any number of global
-     * variables with IDs between 10 and 99. If you want to store any type instead of int, use $this->globals instead.
-     *
-     * NOTE: afterward, you can get/set the global variables with `getGameStateValue`, `setGameStateInitialValue` or
-     * `setGameStateValue` functions.
-     */
     public function __construct()
     {
         parent::__construct();
-
-        $this->playerEnergy = $this->bga->counterFactory->createPlayerCounter('energy');
-
-        self::$CARD_TYPES = [
-            1 => [
-                "card_name" => clienttranslate('Troll'), // ...
-            ],
-            2 => [
-                "card_name" => clienttranslate('Goblin'), // ...
-            ],
-            // ...
-        ];
-
-        /* example of notification decorator.
-        // automatically complete notification args when needed
-        $this->bga->notify->addDecorator(function(string $message, array $args) {
-            if (isset($args['player_id']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
-                $args['player_name'] = $this->getPlayerNameById($args['player_id']);
+        $this->diceManager = new DiceManager($this);
+        $this->bga->playerScore->setUseNo(true);
+        $this->bga->notify->setUseNo(true);
+        $this->bga->notify->alwaysMergePrivate();
+        $this->bga->playerStats->setUseNo(true);
+        $this->bga->notify->addDecorator(function (string $message, array $args)
+        {
+            if (isset($args['playerNo']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
+                $args['player_name'] = $this->getPlayerNameById($this->getPlayerIdByNo($args['playerNo']));
             }
-        
-            if (isset($args['card_id']) && !isset($args['card_name']) && str_contains($message, '${card_name}')) {
-                $args['card_name'] = self::$CARD_TYPES[$args['card_id']]['card_name'];
-                $args['i18n'][] = ['card_name'];
-            }
-            
+
             return $args;
-        });*/
+        });
     }
 
     /**
@@ -77,12 +40,12 @@ class Game extends \Bga\GameFramework\Table
      *
      * @return int
      */
-    public function getGameProgression()
+    public function getGameProgression(): int
     {
-        // TODO: compute and return the game progression
-
-        return 0;
+        $minScore = max(0, $this->bga->playerScore->getMin());
+        return (int) min(100, round((30 - $minScore) / 30 * 100));
     }
+
 
     /**
      * Migrate database.
@@ -122,7 +85,7 @@ class Game extends \Bga\GameFramework\Table
      * - when the game starts
      * - when a player refreshes the game page (F5)
      */
-    protected function getAllDatas(int $currentPlayerId): array
+    protected function getAllDatas(?int $currentPlayerNo): array
     {
         $result = [];
         // WARNING: We must only return information visible by the current player (using $currentPlayerId).
@@ -134,9 +97,9 @@ class Game extends \Bga\GameFramework\Table
             ],
             $this->loadPlayersBasicInfos(),
         );
-        $this->playerEnergy->fillResult($result);
-
-        // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
+            $result['poolDices'] = $this->diceManager->getPoolDice()->values();
+            $result['launchedDices'] = $this->diceManager->getLaunchedDice()->values();
+            $result['temporaryDices'] = $this->diceManager->items->getItemsInLocation(['temporary'])->values();
 
         return $result;
     }
@@ -145,12 +108,9 @@ class Game extends \Bga\GameFramework\Table
      * This method is called only once, when a new game is launched. In this method, you must setup the game
      *  according to the game rules, so that the game is ready to be played.
      */
-    protected function setupNewGame($players, $options = [])
+    protected function setupNewGame($players, $options = []): string
     {
-        $this->playerEnergy->initDb(array_keys($players), initialValue: 2);
-
-        // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
-        // number of colors defined here must correspond to the maximum number of players allowed for the gams.
+        $this->diceManager->initDb();
         $gameinfos = $this->getGameinfos();
         $default_colors = $gameinfos['player_colors'];
 
@@ -178,22 +138,10 @@ class Game extends \Bga\GameFramework\Table
         $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
         $this->reloadPlayersBasicInfos();
 
-        // Init global values with their initial values.
-
-        // Init game statistics.
-        //
-        // NOTE: statistics used in this file must be defined in your `stats.inc.php` file.
-
-        // Dummy content.
-        // $this->tableStats->init('table_teststat1', 0);
-        // $this->playerStats->init('player_teststat1', 0);
-
-        // TODO: Setup the initial game situation here.
-
-        // Activate first player once everything has been initialized and ready.
+        $this->diceManager->setup();
         $this->activeNextPlayer();
-
-        return PlayerTurn::class;
+        $this->bga->globals->set('isInitPhase', true);
+        return RollDice::class;
     }
 
     /*
