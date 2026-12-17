@@ -86,7 +86,7 @@ body {
 
 /* Sprite des 6 faces de dés */
 .killer-dice .front {
-    background-image: url('img/dices.png');
+    background-image: url('img/basic_dice.png');
     background-size: 600% 100%;
     background-repeat: no-repeat;
     border-radius: 10px;
