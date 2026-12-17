@@ -12,9 +12,8 @@ class DiceManager extends BgaCards.Manager {
                 const nx = dice.value - 1;
                 div.style.backgroundPosition = `${nx * 100 / 5}% 0%`;
                 div.dataset.value = dice.value;
-                // Affiche le chiffre tant que tu n'as pas mis d'image sprite
-                div.textContent = dice.value;
             },
+
             cardWidth: 64,
             cardHeight: 64,
             cardBorderRadius: '10px',

@@ -65,3 +65,36 @@ body {
     transform: translateY(-6px);
 }
 
+/* Remplace l'étoile de score par un cœur rouge */
+.player-board .fa-star::before {
+    content: "\f004";
+    color: #e74c3c;
+}
+
+#killer-board {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.dice-zone {
+    min-height: 90px;
+    padding: 12px;
+}
+
+/* Sprite des 6 faces de dés */
+.killer-dice .front {
+    background-image: url('img/dices.png');
+    background-size: 600% 100%;
+    background-repeat: no-repeat;
+    border-radius: 10px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Effet visuel quand un dé est sélectionné pour être gardé */
+.killer-dice.bga-cards_selected-card .front {
+    outline: 3px solid #27ae60;
+    transform: translateY(-6px);
+}
