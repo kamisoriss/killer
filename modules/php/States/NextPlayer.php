@@ -4,44 +4,45 @@ declare(strict_types=1);
 
 namespace Bga\Games\killer\States;
 
-use Bga\GameFramework\Components\Counters\OutOfRangeCounterException;
-use Bga\GameFramework\Components\Counters\UnknownPlayerException;
 use Bga\GameFramework\StateType;
 use Bga\Games\killer\Game;
 
 class NextPlayer extends \Bga\GameFramework\States\GameState
 {
-
-    function __construct(
-        protected Game $game,
-    ) {
-        parent::__construct($game,
+    public function __construct(protected Game $game)
+    {
+        parent::__construct(
+            $game,
             id: 90,
             type: StateType::GAME,
             updateGameProgression: true,
         );
     }
 
-    /**
-     * Game state action, example content.
-     *
-     * The onEnteringState method of state `nextPlayer` is called everytime the current game state is set to `nextPlayer`.
-     */
-    public function onEnteringState(int $activePlayerNo): string
+    public function onEnteringState(int $activePlayerId): string
     {
-        $pvinitial = $this->game->diceManager->gettotalvalue();
-        try {
-            $this->game->bga->playerScore->set($activePlayerNo, $pvinitial);
-        } catch (OutOfRangeCounterException|UnknownPlayerException $e) {
+        $this->game->giveExtraTime($activePlayerId);
+        $this->game->diceManager->Resetdice();
 
+        // 1. Vérifier s'il reste au moins 2 joueurs vivants (PV >= 0) après la phase d'init
+        $aliveCount = 0;
+        $playerCount = $this->game->getPlayersNumber();
+        for ($no = 1; $no <= $playerCount; $no++) {
+            if ($this->game->bga->playerScore->get($no) >= 0) {
+                $aliveCount++;
+            }
         }
 
-        // Si le joueur actif est le dernier joueur de la table, la phase d'initialisation est terminée !
-        if ($activePlayerNo === $this->game->getPlayersNumber()) {
-            $this->game->bga->globals->set('isInitPhase', false);
+        if ($aliveCount <= 1 && !$this->game->bga->globals->get('isInitPhase', false)) {
+            return EndScore::class;
         }
 
-        return NextPlayer::class;
+        // 2. Passer au prochain joueur vivant
+        do {
+            $this->game->activeNextPlayer();
+            $nextPlayerNo = (int)$this->game->getActivePlayerNo();
+        } while ($this->game->bga->playerScore->get($nextPlayerNo) < 0);
+
+        return RollDice::class;
     }
-
 }

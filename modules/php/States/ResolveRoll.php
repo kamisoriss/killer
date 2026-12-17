@@ -43,6 +43,9 @@ class ResolveRoll extends GameState
             $damage = ($total <= 17) ? ($total - 11) : (24 - $total);
             $this->game->bga->playerScore->inc($activePlayerNo, -$damage);
         }
+        $this->game->bga->notify->all('turnEnded', clienttranslate('${player_name} ends their turn'), [
+            'playerNo' => $activePlayerNo,
+        ]);
 
         return NextPlayer::class;
     }

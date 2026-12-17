@@ -76,4 +76,11 @@ class Attack extends GameState
 
         return NextPlayer::class;
     }
+    public function getArgs(): array
+    {
+        return [
+            'attackValue' => (int)$this->game->bga->globals->get('attackValue', 0),
+        ];
+    }
+
 }

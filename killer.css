@@ -25,3 +25,43 @@ body {
     /* Vous pouvez aussi mettre une image de texture : */
     /* background-image: url('img/parchemin.webp'); */
 }
+/* Remplace l'étoile de score par un cœur rouge */
+.player-board .fa-star::before {
+    content: "\f004";
+    color: #e74c3c;
+}
+
+#killer-board {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.dice-zone {
+    min-height: 90px;
+    padding: 12px;
+}
+
+/* Apparence des dés */
+.killer-dice .front {
+    background-color: #ffffff;
+    border: 2px solid #2c3e50;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #2c3e50;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Effet visuel quand un dé est sélectionné pour être gardé */
+.killer-dice.bga-cards_selected-card .front {
+    border-color: #27ae60;
+    background-color: #eafaf1;
+    transform: translateY(-6px);
+}
+
